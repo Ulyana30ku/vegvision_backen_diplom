@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic[email]
+supabase
+httpx
+opencv-python
+python-dotenv
+psycopg[binary]

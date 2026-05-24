@@ -1,0 +1,11 @@
+from .analysis_results import router as analysis_results_router
+from .admin import router as admin_router
+from .auth import router as auth_router
+from .cameras import router as cameras_router
+from .greenhouses import router as greenhouses_router
+from .image_assets import router as image_assets_router
+from .ml_results import router as ml_results_router
+from .monitoring_events import router as monitoring_events_router
+from .notifications import router as notifications_router
+from .sectors import router as sectors_router
+from .users import router as users_router
