@@ -20,12 +20,12 @@ class AnalysisResultRepository:
         return AnalysisResultRead(**response.data[0]) if response.data else None
 
     def get_by_id(self, id: UUID) -> Optional[AnalysisResultRead]:
-        """Get analysis result by ID."""
+
         response = supabase.table("analysis_results").select("*").eq("id", str(id)).execute()
         return AnalysisResultRead(**response.data[0]) if response.data else None
 
     def get_by_event_id(self, event_id: UUID) -> Optional[AnalysisResultRead]:
-        """Get analysis result by event ID."""
+
         response = supabase.table("analysis_results").select("*").eq("event_id", str(event_id)).execute()
         return AnalysisResultRead(**response.data[0]) if response.data else None
 
@@ -34,12 +34,12 @@ class AnalysisResultRepository:
         return AnalysisResultRead(**response.data[0]) if response.data else None
 
     def get_all(self, limit: int = 100, offset: int = 0) -> list[AnalysisResultRead]:
-        """Get all analysis results."""
+  
         response = supabase.table("analysis_results").select("*").range(offset, offset + limit - 1).execute()
         return [AnalysisResultRead(**item) for item in response.data] if response.data else []
 
     def update(self, id: UUID, data: AnalysisResultUpdate) -> Optional[AnalysisResultRead]:
-        """Update an analysis result."""
+   
         update_data = data.model_dump(exclude_unset=True)
         response = supabase.table("analysis_results").update(update_data).eq("id", str(id)).execute()
         return AnalysisResultRead(**response.data[0]) if response.data else None

@@ -61,11 +61,7 @@ class NotificationService:
         result_text: str | None = None,
         models_summary: List[Dict[str, Any]] | None = None,
     ) -> Dict[str, Any]:
-        """Build a backward-compatible notification payload containing an analysis summary.
 
-        Returns a plain dict so existing worker/orchestrator logic can continue
-        to pass the payload through unchanged.
-        """
         payload: Dict[str, Any] = {}
         if event_id:
             payload["event_id"] = str(event_id)
@@ -86,10 +82,7 @@ class NotificationService:
         return payload
 
     def send_analysis_notification_once(self, job_id: UUID, event_id: Optional[UUID], notification_type: str, *, analysis_payload: Dict[str, Any]):
-        """Convenience wrapper to send analysis summary notifications.
 
-        Keeps compatibility with existing send_notification_once signature.
-        """
         return self.send_notification_once(job_id, event_id, notification_type, analysis_payload)
 
     def get_by_job(self, job_id: UUID):

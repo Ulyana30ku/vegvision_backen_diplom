@@ -30,7 +30,7 @@ class AnalysisWorker:
         self.worker_id = f"{socket.gethostname()}:{os.getpid()}"
 
     def start(self):
-        """Start worker loop (poll for pending jobs, process, retry logic)."""
+
         self._running = True
         while self._running:
             try:
@@ -50,23 +50,23 @@ class AnalysisWorker:
                 time.sleep(self.poll_interval)
 
     def stop(self):
-        """Stop worker gracefully."""
+
         self._running = False
 
     def _process_job(self, job):
-        """Process a single job: delegate to orchestrator, update pipeline, handle retries."""
+
         try:
-            # Mark as processing with updated_at
+
             self.job_service.update(job.id, {
                 "status": "processing",
                 "updated_at": datetime.utcnow().isoformat()
             })
 
-            # Delegate orchestration to orchestrator service
+  
             orchestration_result = self.orchestrator.orchestrate(job)
             final = orchestration_result.get("final")
 
-            # Update job pipeline based on orchestrator result
+
             update_fields = {
                 "status": "completed",
                 "completed_at": datetime.utcnow().isoformat(),
@@ -108,13 +108,13 @@ class AnalysisWorker:
             self.job_service.update(job.id, update_fields)
 
         except Exception as e:
-            # Retry logic: exponential backoff + jitter
+
             attempts = getattr(job, "attempts", 0) + 1
             logger.error("job.processing_error: job_id=%s attempts=%s error=%s", job.id, attempts, str(e))
 
             if attempts >= self.max_attempts:
                 logger.exception("Job %s failed after %s attempts, moving to dead letter", job.id, attempts)
-                # Move to dead letter for later inspection
+   
                 try:
                     self.job_service.move_to_dead_letter(
                         job.id, 
@@ -130,7 +130,7 @@ class AnalysisWorker:
                         "updated_at": datetime.utcnow().isoformat()
                     })
             else:
-                # Schedule retry with exponential backoff + jitter
+
                 backoff = min(60, (2 ** attempts) + random.uniform(0, 1))
                 next_run = datetime.utcnow() + timedelta(seconds=backoff)
                 self.job_service.update(job.id, {

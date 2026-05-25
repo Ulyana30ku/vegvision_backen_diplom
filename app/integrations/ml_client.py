@@ -1,9 +1,4 @@
-"""ML Client for backend integration with external ML service.
 
-This module handles communication with an external ML inference service.
-The backend does NOT implement or run ML models internally.
-ML models are deployed separately by the ML team.
-"""
 
 from __future__ import annotations
 

@@ -26,16 +26,16 @@ class MLResultRepository:
         return MLResultRead(**response.data[0]) if response.data else None
 
     def get_by_id(self, id: UUID) -> Optional[MLResultRead]:
-        """Get ML result by ID."""
+
         response = supabase.table("ml_results").select("*").eq("id", str(id)).execute()
         return MLResultRead(**response.data[0]) if response.data else None
 
     def get_by_analysis_result_id(self, analysis_result_id: UUID) -> list[MLResultRead]:
-        """Get all ML results for a specific analysis result."""
+ 
         response = supabase.table("ml_results").select("*").eq("analysis_result_id", str(analysis_result_id)).execute()
         return [MLResultRead(**item) for item in response.data] if response.data else []
 
     def get_all(self, limit: int = 100, offset: int = 0) -> list[MLResultRead]:
-        """Get all ML results."""
+
         response = supabase.table("ml_results").select("*").range(offset, offset + limit - 1).execute()
         return [MLResultRead(**item) for item in response.data] if response.data else []

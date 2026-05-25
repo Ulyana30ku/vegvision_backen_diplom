@@ -13,7 +13,7 @@ class MLResultService:
         self.repository = repository or MLResultRepository()
 
     def create(self, result: MLResultCreate) -> MLResultRead:
-        """Create ML result with status tracking."""
+
         created = self.repository.create(result)
         return created
 

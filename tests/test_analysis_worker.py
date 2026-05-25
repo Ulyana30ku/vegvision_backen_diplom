@@ -49,17 +49,16 @@ def test_worker_retry_and_backoff(monkeypatch):
     worker.job_service = job_service
     worker.ml_client.analyze_image = analyze_fail_once
 
-    # Run single processing cycle: call _process_job twice to simulate retry
+
     worker._process_job(job)
 
-    # After first failure, job_service.update should be called to schedule next_run_at
+
     assert job_service.update.call_count >= 1
 
-    # Simulate second attempt succeeds
+
     worker._process_job(job)
 
-    # On success should mark completed via update
-    # at least one call to update with status completed
+
     completed_calls = [c for c in job_service.update.call_args_list if any('completed' in str(a) for a in c[0][1].values())]
     assert completed_calls
 
@@ -73,14 +72,12 @@ def test_worker_dead_letter_on_max_attempts(monkeypatch):
     job_service.update = Mock()
     job_service.move_to_dead_letter = Mock()
 
-    # ml_client always fails
     def always_fail(storage_path, event_id):
         raise MLServiceError("fatal")
 
     worker.job_service = job_service
     worker.ml_client.analyze_image = always_fail
 
-    # process job — should attempt and then move to dead_letter because max_attempts=1
     worker._process_job(job)
 
     assert job_service.move_to_dead_letter.called
@@ -90,11 +87,11 @@ def test_duplicate_safe_result_creation(monkeypatch):
     worker = AnalysisWorker(ml_service_url="http://localhost:8001")
     job = make_job()
 
-    # Mock ml_client to return a payload
+
     payload = {"final_diagnosis": "ok", "confidence": 0.8, "model_name": "m", "model_outputs": {}}
     worker.ml_client.analyze_image = Mock(return_value=payload)
 
-    # Mock services so that AnalysisResultRepository returns existing result when queried by source_job_id
+
     analysis_service = Mock()
     existing_analysis = Mock()
     existing_analysis.id = uuid.uuid4()
@@ -112,6 +109,6 @@ def test_duplicate_safe_result_creation(monkeypatch):
 
     worker._process_job(job)
 
-    # Should have called analysis_service.create and ml_service.create but not create duplicates on repeated calls
+
     assert analysis_service.create.called
     assert ml_service.create.called

@@ -8,7 +8,7 @@ from app.schemas.monitoring_event import MonitoringEventCreate, MonitoringEventU
 
 class MonitoringEventRepository:
     def create(self, event: MonitoringEventCreate) -> MonitoringEventRead:
-        """Create a new monitoring event."""
+
         payload = event if isinstance(event, dict) else event.model_dump(mode="json")
         try:
             response = supabase.table("monitoring_events").insert(payload).execute()
@@ -20,7 +20,7 @@ class MonitoringEventRepository:
         return None
 
     def get_by_id(self, id: UUID) -> Optional[MonitoringEventRead]:
-        """Get monitoring event by ID."""
+
         response = supabase.table("monitoring_events").select("*").eq("id", str(id)).execute()
         return MonitoringEventRead(**response.data[0]) if response.data else None
 
@@ -32,7 +32,7 @@ class MonitoringEventRepository:
         limit: int = 100,
         offset: int = 0,
     ) -> list[MonitoringEventRead]:
-        """Get all monitoring events with optional filters."""
+
         query = supabase.table("monitoring_events").select("*")
 
         if camera_id:
@@ -46,7 +46,7 @@ class MonitoringEventRepository:
         return [MonitoringEventRead(**item) for item in response.data] if response.data else []
 
     def update(self, id: UUID, data: MonitoringEventUpdate) -> Optional[MonitoringEventRead]:
-        """Update a monitoring event."""
+
         update_data = data.model_dump(exclude_unset=True)
         response = supabase.table("monitoring_events").update(update_data).eq("id", str(id)).execute()
         return MonitoringEventRead(**response.data[0]) if response.data else None

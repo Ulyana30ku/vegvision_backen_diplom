@@ -74,7 +74,7 @@ class LocalQueue:
         return int(r[0]) if r else 0
 
     def prune(self, max_entries: int = 1000, ttl_seconds: int = 7 * 24 * 3600) -> None:
-        # remove entries whose file is gone or older than ttl; ensure max_entries
+
         cur = self.conn.cursor()
         cur.execute("SELECT id, storage_path, created_at FROM local_jobs ORDER BY created_at ASC")
         rows = cur.fetchall()
@@ -89,7 +89,6 @@ class LocalQueue:
                 if not os.path.exists(path):
                     to_delete.append(idx)
                     continue
-                # parse created_at isoformat to timestamp
                 ts = datetime.fromisoformat(created_at).timestamp()
                 if now_ts - ts > ttl_seconds:
                     to_delete.append(idx)
@@ -99,11 +98,10 @@ class LocalQueue:
         for tid in to_delete:
             cur.execute("DELETE FROM local_jobs WHERE id=?", (tid,))
 
-        # enforce max_entries
+
         cur.execute("SELECT COUNT(1) FROM local_jobs WHERE status='pending'")
         count = cur.fetchone()[0]
         if count > max_entries:
-            # delete oldest extras
             to_remove = count - max_entries
             cur.execute("DELETE FROM local_jobs WHERE id IN (SELECT id FROM local_jobs WHERE status='pending' ORDER BY created_at ASC LIMIT ?)", (to_remove,))
 

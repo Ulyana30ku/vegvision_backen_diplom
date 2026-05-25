@@ -40,7 +40,7 @@ class JobQueueRepository:
         return JobRead(**response.data[0]) if response.data else None
 
     def move_to_dead_letter(self, job_id: UUID, last_error: str):
-        # Fetch job
+
         response = supabase.table(self.TABLE).select("*").eq("id", str(job_id)).execute()
         if not response.data:
             return None
@@ -59,7 +59,7 @@ class JobQueueRepository:
         return True
 
     def get_pending(self, limit: int = 50) -> List[JobRead]:
-        # Simple helper to fetch pending jobs; real worker should use SELECT FOR UPDATE SKIP LOCKED
+
         response = supabase.table(self.TABLE).select("*").eq("status", "pending").limit(limit).execute()
         return [JobRead(**item) for item in response.data] if response.data else []
 
@@ -73,13 +73,11 @@ class JobQueueRepository:
             return len(response.data) if response.data else 0
 
     def get_by_id(self, id: UUID) -> Optional[JobRead]:
-        """Get job by ID."""
+
         response = supabase.table(self.TABLE).select("*").eq("id", str(id)).execute()
         return JobRead(**response.data[0]) if response.data else None
 
     def update(self, id: UUID, data: dict) -> Optional[JobRead]:
-        """Update job fields (pipeline_stage, pipeline_status, final_decision, last_error, etc.)."""
-        # Add updated_at timestamp (don't override if already set)
         data = data.copy()
         if "updated_at" not in data:
             data["updated_at"] = datetime.utcnow().isoformat()
@@ -90,9 +88,7 @@ class JobQueueRepository:
         return None
 
     def fetch_and_lock_pending(self, limit: int = 10, worker_id: str = "worker") -> List[JobRead]:
-        """Atomically select pending jobs and mark them processing using SELECT FOR UPDATE SKIP LOCKED.
-        Falls back to non-transactional select if no PG connection is configured.
-        """
+
         if get_connection is None:
             # fallback to simple select
             return self.get_pending(limit)

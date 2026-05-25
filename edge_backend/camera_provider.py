@@ -17,34 +17,14 @@ logger = logging.getLogger(__name__)
 
 
 class CameraProviderFactory:
-    """
-    Factory for selecting appropriate camera provider.
-    
-    Strategy:
-    1. If EDGE_FORCE_IMAGE_MOCK=true → use ImageSequenceMockProvider directly
-    2. If EDGE_FORCE_MOCK=true → use legacy mock provider directly
-    3. If EDGE_RTSP_URL set → try real RTSP stream
-    4. If real stream fails and EDGE_USE_MOCK_ON_STREAM_FAILURE=true → fallback to image-sequence mock, then legacy mock
-    5. Otherwise → use image-sequence mock if available, else legacy mock
-    """
+
 
     @staticmethod
     def get_provider(rtsp_url: Optional[str] = None, force_mock: bool = False,
                      force_image_mock: bool = False, use_mock_on_failure: bool = True, timeout: int = 10):
-        """
-        Get appropriate camera provider with fallback logic.
+
         
-        Args:
-            rtsp_url: RTSP stream URL (None = no real stream configured)
-            force_mock: Force mock provider regardless of settings
-            use_mock_on_failure: If True, fallback to mock on real stream failure
-            timeout: Timeout for real stream initialization (seconds)
-            
-        Returns:
-            Camera provider instance (real or mock)
-        """
-        
-        # Force mock mode
+
         if force_image_mock:
             logger.info("camera_provider.forced_image_mock: EDGE_FORCE_IMAGE_MOCK=true")
             return _get_image_sequence_or_mock_provider()
@@ -53,7 +33,7 @@ class CameraProviderFactory:
             logger.info("camera_provider.forced_mock: EDGE_FORCE_MOCK=true")
             return _get_mock_provider()
         
-        # Try real stream if configured
+
         if rtsp_url:
             logger.info("camera_provider.real_stream_init: url=%s timeout=%d", rtsp_url, timeout)
             provider = _try_real_stream(rtsp_url, timeout)
@@ -61,7 +41,7 @@ class CameraProviderFactory:
                 logger.info("camera_provider.real_stream_ok: using real RTSP stream")
                 return provider
             
-            # Real stream failed
+  
             if use_mock_on_failure:
                 logger.warning("camera_provider.real_stream_failed: fallback to image mock/provider enabled")
                 return _get_image_sequence_or_mock_provider()
@@ -69,30 +49,26 @@ class CameraProviderFactory:
                 logger.error("camera_provider.real_stream_failed: fallback disabled, raising error")
                 raise RuntimeError(f"Failed to initialize real RTSP stream: {rtsp_url}")
         
-        # No real stream configured, use image-sequence mock if available, otherwise legacy mock
+
         logger.info("camera_provider.no_real_stream: EDGE_RTSP_URL not set, using image mock/provider")
         return _get_image_sequence_or_mock_provider()
 
 
 def _try_real_stream(rtsp_url: str, timeout: int = 10):
-    """
-    Try to initialize real RTSP stream provider.
-    Returns None if failed (instead of raising exception).
-    """
+
     try:
         import cv2
         
         logger.debug("camera_provider.rtsp_init_attempt: url=%s", rtsp_url)
         
-        # Try to open stream with timeout
+
         cap = cv2.VideoCapture(rtsp_url)
         
-        # Check if stream is open
+  
         if not cap.isOpened():
             logger.warning("camera_provider.rtsp_open_failed: stream not open")
             return None
         
-        # Try to read one frame to verify stream works
         ret, frame = cap.retrieve()
         if not ret or frame is None:
             logger.warning("camera_provider.rtsp_read_failed: cannot read frame from stream")
@@ -112,7 +88,7 @@ def _try_real_stream(rtsp_url: str, timeout: int = 10):
 
 
 def _get_mock_provider():
-    """Get mock camera provider."""
+
     try:
         from app.integrations.mock_camera_provider import MockCameraProvider
         logger.info("camera_provider.selected: legacy_mock_provider")
@@ -136,7 +112,7 @@ def _get_image_sequence_or_mock_provider():
 
 
 class ImageSequenceMockProvider:
-    """Camera provider that loops through real images as a pseudo video stream."""
+
 
     def __init__(self, image_dir: str, shuffle: bool = True) -> None:
         self.image_dir = Path(image_dir)
@@ -212,7 +188,6 @@ class ImageSequenceMockProvider:
 
             return frame
 
-        # If we somehow exhausted only unreadable frames, rescan once and try again.
         self._load_images()
         return self.read_frame(timeout_seconds=timeout_seconds)
 
@@ -221,23 +196,16 @@ class ImageSequenceMockProvider:
 
 
 class OpenCVCameraProvider:
-    """
-    Real camera provider using OpenCV (RTSP or local video file).
-    """
+
     
     def __init__(self, stream_url: str):
-        """
-        Initialize OpenCV camera provider.
-        
-        Args:
-            stream_url: RTSP URL or local video file path
-        """
+
         self.stream_url = stream_url
         self.cap = None
         self._init_stream()
     
     def _init_stream(self):
-        """Initialize video capture."""
+
         try:
             import cv2
             self.cap = cv2.VideoCapture(self.stream_url)
@@ -249,18 +217,7 @@ class OpenCVCameraProvider:
             raise
     
     def read_frame(self, timeout_seconds: float = 2.0):
-        """
-        Read frame from stream.
-        
-        Args:
-            timeout_seconds: Timeout for reading frame (for compatibility)
-            
-        Returns:
-            OpenCV frame (numpy array)
-            
-        Raises:
-            RuntimeError if frame cannot be read
-        """
+
         if self.cap is None:
             raise RuntimeError("Stream not initialized")
         
@@ -274,7 +231,7 @@ class OpenCVCameraProvider:
             raise
     
     def close(self):
-        """Release stream resources."""
+
         if self.cap is not None:
             self.cap.release()
             logger.info("camera_provider.opencv_closed")

@@ -1,4 +1,4 @@
-"""Standalone camera worker runner for continuous frame capture and ML task submission."""
+
 
 import os
 
@@ -9,7 +9,7 @@ from app.workers.camera_worker import CameraWorker
 
 
 def main() -> None:
-    """Run camera worker with mock provider and ML dispatcher."""
+
     provider = MockCameraProvider()
 
     ml_dispatcher = MLTaskDispatchService(ml_service_url=settings.ml_service_url)

@@ -28,16 +28,15 @@ class DeadLetterRepository:
         return None
 
     def get_by_id(self, id: UUID) -> Optional[dict]:
-        """Get dead letter record by ID."""
         resp = supabase.table(self.TABLE).select("*").eq("id", str(id)).execute()
         return resp.data[0] if resp.data else None
 
     def get_by_job_id(self, job_id: UUID) -> Optional[dict]:
-        """Get dead letter record by original job ID."""
+
         resp = supabase.table(self.TABLE).select("*").eq("original_job_id", str(job_id)).execute()
         return resp.data[0] if resp.data else None
 
     def list_all(self, limit: int = 100, offset: int = 0) -> List[dict]:
-        """List all dead letter jobs."""
+
         resp = supabase.table(self.TABLE).select("*").range(offset, offset + limit - 1).execute()
         return resp.data or []

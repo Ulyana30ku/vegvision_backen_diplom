@@ -13,7 +13,7 @@ class AnalysisResultService:
         self.repository = repository or AnalysisResultRepository()
 
     def create(self, result: AnalysisResultCreate) -> AnalysisResultRead:
-        """Create analysis result, tracking source job."""
+
         created = self.repository.create(result)
         if created:
             logger.info("analysis_result.created: id=%s source_job_id=%s", created.id, created.source_job_id)

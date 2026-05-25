@@ -50,7 +50,7 @@ class MockConn:
 
 
 def test_fetch_and_lock_pending_single(monkeypatch):
-    # Prepare a single row response
+
     id1 = uuid.uuid4()
     row = (
         str(id1),
@@ -88,14 +88,14 @@ def test_fetch_and_lock_pending_single(monkeypatch):
 
 
 def test_fetch_and_lock_pending_concurrent(monkeypatch):
-    # First call returns one row, second call returns another
+
     id1 = uuid.uuid4()
     id2 = uuid.uuid4()
     row1 = (str(id1), None, "p1.jpg", None, 0, None, datetime.utcnow(), "pending", None, None)
     row2 = (str(id2), None, "p2.jpg", None, 0, None, datetime.utcnow(), "pending", None, None)
     cols = ["id", "event_id", "storage_path", "idempotency_key", "attempts", "next_run_at", "created_at", "status", "locked_at", "locked_by"]
 
-    # simulate two separate fetches returning different rows
+
     mock_conn = MockConn([[row1], [row2]], cols)
     monkeypatch.setattr("app.db.pg_client.get_connection", lambda: mock_conn)
 

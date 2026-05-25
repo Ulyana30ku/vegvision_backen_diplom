@@ -13,7 +13,7 @@ class LocalFrameStore:
 
     def cleanup(self, max_files: int = 1000, ttl_seconds: int = 7 * 24 * 3600) -> None:
         files = sorted(self.base.iterdir(), key=lambda p: p.stat().st_mtime)
-        # remove files older than TTL
+
         now_ts = datetime.utcnow().timestamp()
         for p in files:
             try:
@@ -22,7 +22,7 @@ class LocalFrameStore:
                     p.unlink()
             except Exception:
                 continue
-        # enforce max files
+
         files = sorted(self.base.iterdir(), key=lambda p: p.stat().st_mtime)
         if len(files) <= max_files:
             return

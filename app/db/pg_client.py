@@ -23,7 +23,6 @@ def get_connection():
 
 
 def insert_row(table_name: str, payload: dict[str, Any], json_columns: set[str] | None = None) -> dict[str, Any]:
-    """Insert a row directly through PostgreSQL and return the inserted record."""
     conn = get_connection()
     try:
         cleaned_payload = {key: value for key, value in payload.items() if value is not None}

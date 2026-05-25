@@ -1,7 +1,4 @@
-"""
-Edge YOLO client for lightweight object detection on the edge.
-Filters frames before sending to central backend.
-"""
+
 
 import logging
 from typing import Optional, Tuple
@@ -12,26 +9,17 @@ logger = logging.getLogger(__name__)
 
 
 class EdgeYOLOClient:
-    """
-    Lightweight YOLO inference client for edge.
-    Detects if frame is suspicious (contains potential disease/abnormality).
-    """
+
 
     def __init__(self, model_path: str = "yolov5s.pt", confidence_threshold: float = 0.5):
-        """
-        Initialize YOLO model on edge.
-        
-        Args:
-            model_path: Path to YOLO model or model name (e.g., 'yolov5s.pt')
-            confidence_threshold: Confidence threshold for detection
-        """
+
         self.model_path = model_path
         self.confidence_threshold = confidence_threshold
         self.model = None
         self._load_model()
 
     def _load_model(self):
-        """Load YOLO model (try to import, fallback gracefully if not available)."""
+
         try:
             import torch
             import yolov5
@@ -45,29 +33,17 @@ class EdgeYOLOClient:
             self.model = None
 
     def is_suspicious(self, frame) -> Tuple[bool, dict]:
-        """
-        Run YOLO inference on frame to detect suspicious content.
-        
-        Args:
-            frame: OpenCV frame (numpy array)
-            
-        Returns:
-            (is_suspicious: bool, metadata: dict with detections)
-            - is_suspicious=True if YOLO found detections above threshold
-            - metadata contains: detections_count, confidence, model_error (if any)
-        """
+
         if self.model is None:
             # Fallback: no model available, consider all frames suspicious (conservative)
             logger.debug("edge_yolo.no_model: using fallback (conservative)")
             return True, {"fallback": True, "reason": "model_not_loaded"}
 
         try:
-            # Run inference
             start_time = datetime.utcnow()
             results = self.model(frame, conf=self.confidence_threshold)
             latency_ms = int((datetime.utcnow() - start_time).total_seconds() * 1000)
             
-            # Count detections
             detections = results.xyxy[0] if hasattr(results, 'xyxy') and len(results.xyxy) > 0 else []
             num_detections = len(detections)
             
@@ -80,7 +56,6 @@ class EdgeYOLOClient:
             }
             
             if is_suspicious:
-                # Extract confidence scores
                 confidences = []
                 if hasattr(results, 'xyxy') and len(results.xyxy) > 0:
                     confidences = results.xyxy[0][:, 4].tolist() if results.xyxy[0].shape[1] >= 5 else []
@@ -98,15 +73,7 @@ class EdgeYOLOClient:
             return True, {"model_error": str(e), "fallback": True}
 
     def inference_batch(self, frames: list) -> list:
-        """
-        Run YOLO on multiple frames (optional batch processing).
-        
-        Args:
-            frames: List of OpenCV frames
-            
-        Returns:
-            List of (is_suspicious, metadata) tuples
-        """
+
         if not frames:
             return []
         

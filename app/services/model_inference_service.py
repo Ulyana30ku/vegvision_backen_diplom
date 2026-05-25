@@ -35,13 +35,13 @@ class ModelInferenceService:
         return created
 
     def get_for_job(self, job_id: UUID) -> List[dict]:
-        """Get all inference results for a job."""
+
         return self.repository.list_for_job(job_id)
 
     def exists(self, job_id: UUID, model_name: str) -> bool:
-        """Check if inference result exists."""
+
         return self.repository.exists(job_id, model_name)
 
     def get_by_id(self, id: UUID) -> Optional[dict]:
-        """Get inference result by ID."""
+
         return self.repository.get_by_id(id)

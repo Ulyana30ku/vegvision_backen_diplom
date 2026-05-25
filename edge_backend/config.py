@@ -2,7 +2,7 @@ import os
 
 
 class EdgeConfig:
-    """Edge backend configuration."""
+
 
     YOLO_ENABLED = os.getenv("EDGE_YOLO_ENABLED", "true").lower() == "true"
     YOLO_MODEL_PATH = os.getenv("EDGE_YOLO_MODEL_PATH", "yolov5s.pt")

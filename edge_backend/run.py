@@ -15,26 +15,11 @@ logger = logging.getLogger(__name__)
 
 
 def run_edge(central_url: str = None, interval: float = 2.0):
-    """
-    Run edge backend with camera provider fallback and YOLO filtering.
-    
-    Flow:
-    1. Initialize camera provider (real stream or fallback to mock)
-    2. Capture frame from camera
-    3. Run YOLO on frame
-    4. If YOLO detects something suspicious -> save locally + enqueue for central backend
-    5. If YOLO doesn't detect -> skip (don't save, don't send)
-    6. Sender periodically sends queued frames to central backend
-    
-    Fallback strategy:
-    - Tries to use real RTSP stream (if EDGE_RTSP_URL is set)
-    - If real stream fails and EDGE_USE_MOCK_ON_STREAM_FAILURE=true, falls back to mock provider
-    - If EDGE_FORCE_MOCK=true, uses mock provider immediately
-    """
+
     if central_url is None:
         central_url = edge_config.CENTRAL_URL
     
-    # Initialize camera provider (real stream with mock fallback)
+
     logger.info("edge_backend.startup: central_url=%s use_mock_on_failure=%s force_mock=%s",
                central_url, edge_config.EDGE_USE_MOCK_ON_STREAM_FAILURE, edge_config.EDGE_FORCE_MOCK)
     
@@ -79,11 +64,11 @@ def run_edge(central_url: str = None, interval: float = 2.0):
     try:
         while True:
             try:
-                # 1. Capture frame
+
                 frame = provider.read_frame()
                 frames_total += 1
                 
-                # 2. Run YOLO filtering on edge (if enabled)
+
                 if yolo_client is not None:
                     is_suspicious, yolo_meta = yolo_client.is_suspicious(frame)
                 else:
@@ -91,7 +76,7 @@ def run_edge(central_url: str = None, interval: float = 2.0):
                     is_suspicious = True
                     yolo_meta = {"reason": "yolo_disabled"}
                 
-                # 3. Decide: save and enqueue or skip
+
                 if is_suspicious:
                     # Save locally + enqueue for central backend
                     path = store.save(frame)
@@ -108,12 +93,12 @@ def run_edge(central_url: str = None, interval: float = 2.0):
                     logger.info("edge_backend.frame_suspicious: total=%d suspicious=%d yolo_detections=%d",
                                frames_total, frames_suspicious, yolo_meta.get("detections_count", 0))
                 else:
-                    # Skip: don't save, don't queue
+
                     frames_skipped += 1
                     logger.debug("edge_backend.frame_skipped: total=%d skipped=%d reason=yolo_negative",
                                 frames_total, frames_skipped)
                 
-                # periodic cleanup of local frames (keep max 1000, TTL 7 days)
+
                 if datetime.utcnow().minute % 10 == 0:
                     try:
                         store.cleanup()

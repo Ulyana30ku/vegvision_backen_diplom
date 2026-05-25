@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 class InferenceOrchestratorService:
     def __init__(self):
-        # clients
+
         self.heavy = HeavyDetectorClient(settings.heavy_detector_url, timeout=settings.model_timeout_seconds, max_retries=settings.model_max_retries)
         self.unet1 = UNetSegmentationClient1(settings.unet_segmentation_1_url, timeout=settings.model_timeout_seconds, max_retries=settings.model_max_retries)
         self.unet2 = UNetSegmentationClient2(settings.unet_segmentation_2_url, timeout=settings.model_timeout_seconds, max_retries=settings.model_max_retries)
@@ -37,7 +37,7 @@ class InferenceOrchestratorService:
 
         result_summary = {"job_id": str(job_id), "stages": {}}
 
-        # Heavy detector
+
         try:
             logger.info("orchestrator: calling heavy detector for job %s", job_id)
             heavy_resp = self.heavy.analyze(storage_path, job.payload or {})
@@ -70,19 +70,16 @@ class InferenceOrchestratorService:
                 "response_payload": None,
                 "error_message": str(e),
             })
-            # fallback: send notification and mark pipeline
             notif = {"message": "heavy detector failed, fallback notification sent"}
             self.notification.send_notification_once(job_id, event_id, "fallback", notif)
             return {"final": "fallback", "reason": "heavy_failed"}
 
-        # heavy negative -> finish
         heavy_status = heavy_resp.get("decision") or heavy_resp.get("status")
         if heavy_status in ("negative", "no_issue", "clean"):
             # create analysis result as rejected
             self.analysis_service.create(AnalysisResultCreate(event_id=event_id, source_job_id=job_id, final_diagnosis="no_issue", confidence=0.0, status="completed"))
             return {"final": "rejected_or_no_issue"}
 
-        # heavy positive -> call downstream models
         downstream = {}
         for name, client in (("unet1", self.unet1), ("unet2", self.unet2), ("vit", self.vit)):
             try:
@@ -121,7 +118,6 @@ class InferenceOrchestratorService:
                 })
                 downstream[name] = {"ok": False, "error": str(e)}
 
-        # decide final
         success_any = any(v.get("ok") for v in downstream.values())
         if success_any:
             # create analysis_result summary (e.g., use vit result if present)
@@ -133,7 +129,7 @@ class InferenceOrchestratorService:
             self.notification.send_notification_once(job_id, event_id, "full_analysis", notification_payload)
             return {"final": "full_analysis_ready", "downstream": downstream}
         else:
-            # fallback notification
+
             notification_payload = {"type": "fallback", "note": "downstream unavailable", "storage_path": storage_path}
             self.notification.send_notification_once(job_id, event_id, "fallback", notification_payload)
             return {"final": "suspicious_frame_only", "downstream": downstream}
