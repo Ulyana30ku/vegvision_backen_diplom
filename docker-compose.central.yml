@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  central-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.central
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      - EDGE_FORCE_MOCK=false
+      - EDGE_DIRECT_SUPABASE=false
+
+  central-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.central
+    env_file: .env
+    environment:
+      - EDGE_FORCE_MOCK=false
+    command: >
+      python -c "from app.workers.analysis_worker import AnalysisWorker; AnalysisWorker().start()"
+
+# Edge runs on laptops with their own .env.edge files
+# docker run -v $(pwd)/.env.edge:/app/.env vegvision-edge

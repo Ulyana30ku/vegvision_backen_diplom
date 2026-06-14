@@ -1,0 +1,11 @@
+# edge/docker-compose.yml
+version: '3.8'
+
+services:
+  edge:
+    build:
+      context: ..
+      dockerfile: edge/Dockerfile
+    env_file: ../.env.edge
+    volumes:
+      - ../video:/app/video:ro

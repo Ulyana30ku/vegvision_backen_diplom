@@ -1,15 +1,42 @@
+# ── Environment ──────────────────────────────────────────────────────────────
 .env
+.env.*
 venv/
+.venv/
+env/
+ENV/
+
+# ── Python ───────────────────────────────────────────────────────────────────
 __pycache__/
 *.pyc
-.DS_Store
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ── Testing / coverage ────────────────────────────────────────────────────────
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
 htmlcov/
+.coverage.*
+.cache
+
+# ── OS / editor junk ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# ── Project-specific ─────────────────────────────────────────────────────────
+edge_storage/
 *.db
 *.sqlite*
-edge_storage/
-video/
 *.log
+video/

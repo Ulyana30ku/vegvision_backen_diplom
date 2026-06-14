@@ -1,0 +1,30 @@
+name: VegVision DB Cleanup
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call cleanup job-queue
+        run: |
+          curl -s -X POST "${{ secrets.CENTRAL_URL }}/internal/cleanup/job-queue" \
+            -H "Content-Type: application/json" \
+            -d '{"days_to_keep": 2}' || exit 1
+
+      - name: Call cleanup images
+        run: |
+          curl -s -X POST "${{ secrets.CENTRAL_URL }}/internal/cleanup/images" \
+            -H "Content-Type: application/json" \
+            -d '{"days_to_keep": 2}' || exit 1
+
+      - name: Call legacy cleanup
+        run: |
+          curl -s -X POST "${{ secrets.CENTRAL_URL }}/internal/cleanup" || exit 1
+
+      - name: Check DB size
+        run: |
+          curl -s "${{ secrets.CENTRAL_URL }}/internal/health/db-size" | jq .

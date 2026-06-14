@@ -170,6 +170,27 @@ GET /notifications/my
 - `GET /health` — проверка доступности сервиса;
 - `GET /ready` — проверка готовности сервиса к работе.
 
+## Матрица доступа
+
+Ниже — краткая таблица, показывающая, какие маршруты публичные, какие требуют аутентификации (`user`) и какие доступны только администраторам (`admin`). "Protected" означает, что маршрут использует зависимость `get_current_user` (требуется JWT и активный пользователь). `require_admin` помечает административные маршруты.
+
+| Endpoint | Доступ | Описание |
+|---|---:|---|
+| `POST /auth/login` | public | Получение токена по email/password |
+| `GET /auth/me` | user | Информация о текущем пользователе (JWT обязателен) |
+| `POST /users` | admin | Создание пользователя (только для администратора) |
+| `GET /admin/users` | admin | Просмотр списка всех пользователей (только админ) |
+| `GET /users/me` | user | Профиль текущего пользователя |
+| `GET /notifications/my` | user | Уведомления текущего пользователя |
+| `POST /edge/ingest` | public | Приём данных от edge-модуля (без аутентификации) |
+| `GET /health` | public | Пинг сервиса |
+| `GET /ready` | public | Check readiness |
+| `POST /streams/{camera_id}/start` | public | Запуск stream worker (маршрут не использует зависимость `get_current_user`) |
+| `POST /streams/{camera_id}/stop` | public | Остановка stream worker |
+| `GET /streams/{camera_id}/status` | public | Статус stream worker |
+
+Если нужно, могу пометить некоторые маршруты как требующие аутентификации (например, `streams`) и добавить рекомендации по безопасному использованию (например, защищать внутренние API через VPN/ACL или добавлять `require_admin`).
+
 ## Переменные окружения
 
 ### Центральный backend
@@ -294,3 +315,38 @@ curl -s \
 3. Запустите фоновый обработчик анализа.
 4. Запустите edge-модуль с `EDGE_FORCE_IMAGE_MOCK=true`.
 5. После успешного анализа проверьте результат через `GET /notifications/my`.
+
+## Docker Deployment
+
+### Central Backend (Server)
+
+```bash
+# .env (на сервере)
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_KEY=sb_secret_...
+POSTGRES_DSN=postgresql://...
+JWT_SECRET=secret...
+CLASSIFIER_CONTAINER_URL=http://ml-service-ip:8000
+
+# Запуск
+docker-compose -f docker-compose.central.yml up -d
+```
+
+### Edge Backend (Laptop/Camera)
+
+```bash
+# .env.edge (на ноуте)
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_KEY=sb_publishable_...  # PUBLISHABLE key
+CENTRAL_URL=http://server-ip:8000
+
+EDGE_FORCE_IMAGE_MOCK=true
+EDGE_DIRECT_SUPABASE=false
+EDGE_INTERVAL=60
+
+# Запуск
+docker build -f Dockerfile.edge -t vegvision-edge .
+docker run -d --env-file .env.edge vegvision-edge
+```
+
+Edge отправляет данные на центральный через `POST /edge/ingest`. Worker запущен на сервере и обрабатывает jobs.

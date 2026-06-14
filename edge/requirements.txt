@@ -1,0 +1,9 @@
+# edge/requirements.txt
+fastapi
+uvicorn
+pydantic[email]
+supabase
+httpx
+opencv-python
+python-dotenv
+# psycopg not needed - edge writes to Supabase API only

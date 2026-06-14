@@ -1,0 +1,23 @@
+# docker-compose.yml (корневой для всей системы)
+version: '3.8'
+
+services:
+  central-api:
+    build:
+      context: .
+      dockerfile: central/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - ./central/migrations:/app/migrations
+
+  central-worker:
+    build:
+      context: .
+      dockerfile: central/Dockerfile
+    env_file: .env
+    command: python -c "from src.workers.analysis_worker import AnalysisWorker; AnalysisWorker().start()"
+
+# Edge запускается отдельно на ноутах:
+# cd edge && docker-compose up
